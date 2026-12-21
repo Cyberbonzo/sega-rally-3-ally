@@ -4,6 +4,14 @@ from difficulty import configure, selected
 from progress import prepare,backup
 r=Path(__file__).resolve().parents[1]
 if hashlib.sha256((r/'game/Rally/Rally.exe').read_bytes()).hexdigest()!='8eb7bdf01b8dc30ba40a43ac3d4065b9035cc59d58dd01b3c03113a1403171b5':raise SystemExit('Unsupported Rally.exe revision')
+tools=Path.home()/'.local/share/Steam/compatibilitytools.d'
+def version(p):
+ return tuple(map(int,re.findall(r'\d+',p.parent.name)))
+available=[p for p in tools.glob('GE-Proton*/proton') if p.is_file() and os.access(p,os.X_OK)]
+if not available:raise SystemExit('GE-Proton is missing from compatibilitytools.d')
+preferred=tools/'GE-Proton11-19/proton'
+proton=preferred if preferred in available else max(available,key=version)
+print('SEGA Rally 3 using',proton,flush=True)
 level = selected(r)
 native_difficulty = configure(level, r)
 prepare()
@@ -31,6 +39,8 @@ with (r/'logs/controls.log').open('a') as log:
  helper=subprocess.Popen(['python3',str(r/'source/controls.py')],env=env,stdout=log,stderr=subprocess.STDOUT)
  try:
   with (r/'logs/session.log').open('a') as out:
-   subprocess.run([str(Path.home()/'.local/share/Steam/compatibilitytools.d/GE-Proton11-12/proton'),'waitforexitandrun',str(r/'game/Rally/Rally.exe')],cwd=r/'game/Rally',env=env,stdout=out,stderr=subprocess.STDOUT)
+   result=subprocess.run([str(proton),'waitforexitandrun',str(r/'game/Rally/Rally.exe')],cwd=r/'game/Rally',env=env,stdout=out,stderr=subprocess.STDOUT)
  finally:
   helper.terminate();helper.wait(timeout=8);backup()
+
+raise SystemExit(result.returncode)

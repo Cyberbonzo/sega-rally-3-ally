@@ -1,3 +1,7 @@
+# 0.1.2
+
+- Use an installed GE-Proton runner, prefer GE-Proton11-19 and report launch failures. Tested Open Arcade Loader v0.19 on the Ally.
+
 # 0.1.1
 
 - Added Very Easy with extra starting and checkpoint time. Select the next difficulty with LB/RB in the pause menu.
